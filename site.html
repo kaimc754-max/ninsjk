@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Card Generator</title>
+  <style>
+    body {font-family: Arial, sans-serif; background:#0f172a; color:#e5e7eb; margin:0; padding:0}
+    .container{max-width:900px; margin:40px auto; padding:20px}
+    h1{color:#38bdf8}
+    .card{background:#020617; border-radius:10px; padding:20px; margin-top:20px}
+    label{display:block; margin-top:10px}
+    select,input,button{width:100%; padding:10px; margin-top:6px; border-radius:6px; border:none}
+    button{background:#38bdf8; color:#020617; font-weight:bold; cursor:pointer}
+    button:hover{opacity:.9}
+    pre{background:#020617; padding:15px; border-radius:8px; overflow:auto}
+    .note{font-size:12px; opacity:.8; margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Credit Card Generator (Test Only)</h1>
+    <div class="card">
+      <label>Card Type</label>
+      <select id="type">
+        <option value="4">Visa</option>
+        <option value="5">Mastercard</option>
+        <option value="37">American Express</option>
+      </select><label>How many cards?</label>
+  <input type="number" id="count" value="5" min="1" max="50" />
+
+  <button onclick="generate()">Generate</button>
+</div>
+
+<div class="card">
+  <h3>Result</h3>
+  <pre id="result"></pre>
+  <div class="note">⚠️ Generated numbers are for testing/education only. They cannot be used for real payments.</div>
+</div>
+
+  </div><script>
+function luhnChecksum(num) {
+  let sum = 0;
+  let alternate = false;
+  for (let i = num.length - 1; i >= 0; i--) {
+    let n = parseInt(num[i]);
+    if (alternate) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    alternate = !alternate;
+  }
+  return sum % 10 === 0;
+}
+
+function completeLuhn(prefix, length) {
+  let num = prefix;
+  while (num.length < length - 1) {
+    num += Math.floor(Math.random() * 10);
+  }
+  for (let d = 0; d <= 9; d++) {
+    const candidate = num + d;
+    if (luhnChecksum(candidate)) return candidate;
+  }
+  return null;
+}
+
+function generate() {
+  const type = document.getElementById('type').value;
+  const count = parseInt(document.getElementById('count').value) || 1;
+  const result = [];
+
+  for (let i = 0; i < count; i++) {
+    let length = type === '37' ? 15 : 16;
+    result.push(completeLuhn(type, length));
+  }
+
+  document.getElementById('result').textContent = result.join('\n');
+}
+</script></body>
+</html>
